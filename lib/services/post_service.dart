@@ -76,7 +76,54 @@ class PostService {
     }
   }
 
+  Future<String?> _getPhotoUrl(String id) async {
+    final post = await _client
+        .from('Post')
+        .select('photo_url')
+        .eq('id', id)
+        .maybeSingle();
+
+    if (post == null) {
+      throw Exception('Brak uprawnień do tego posta.');
+    }
+
+    final photoUrl = post['photo_url'] as String?;
+    if (photoUrl == null || photoUrl.isEmpty) return null;
+    return photoUrl;
+  }
+
+  Future<void> deletePhoto(String photoUrl) async {
+    final segments = Uri.parse(photoUrl).pathSegments;
+    final bucketIndex = segments.indexOf('post-photos');
+    if (bucketIndex == -1 || bucketIndex == segments.length - 1) return;
+
+    final path = segments.sublist(bucketIndex + 1).join('/');
+    await _client.storage.from('post-photos').remove([path]);
+  }
+
+  Future<void> rejectPost(String id) async {
+    final photoUrl = await _getPhotoUrl(id);
+    if (photoUrl != null) {
+      await deletePhoto(photoUrl);
+    }
+
+    final response = await _client
+        .from('Post')
+        .update({'status': 'rejected', 'photo_url': ''})
+        .eq('id', id)
+        .select();
+
+    if ((response as List).isEmpty) {
+      throw Exception('Brak uprawnień do zmiany statusu tego posta.');
+    }
+  }
+
   Future<void> deletePost(String id) async {
+    final photoUrl = await _getPhotoUrl(id);
+    if (photoUrl != null) {
+      await deletePhoto(photoUrl);
+    }
+
     final response = await _client
         .from('Post')
         .delete()

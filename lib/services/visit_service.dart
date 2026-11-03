@@ -23,20 +23,20 @@ class VisitService {
     }
   }
 
-  Future<List<Visit>> getScheduledVisitsForDay(DateTime day) async {
+  Future<List<DateTime>> getTakenSlotsForDay(
+      DateTime day, {
+        String? excludeVisitId,
+      }) async {
     final start = DateTime(day.year, day.month, day.day);
     final end = start.add(const Duration(days: 1));
 
-    final response = await _client
-        .from('Visit')
-        .select()
-        .eq('status', 'scheduled')
-        .gte('scheduled_at', start.toIso8601String())
-        .lt('scheduled_at', end.toIso8601String());
+    final response = await _client.rpc('taken_visit_slots', params: {
+      'day_start': start.toIso8601String(),
+      'day_end': end.toIso8601String(),
+      'exclude_id': excludeVisitId,
+    });
 
-    return (response as List)
-        .map((json) => Visit.fromJson(json as Map<String, dynamic>))
-        .toList();
+    return (response as List).map((e) => DateTime.parse(e as String)).toList();
   }
 
   Future<List<Visit>> getVisitsForPerson(String personId) async {

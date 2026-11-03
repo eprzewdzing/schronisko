@@ -23,8 +23,7 @@ final pendingVisitsProvider = Provider<AsyncValue<List<Visit>>>((ref) {
 final availableSlotsForDayProvider =
 FutureProvider.family<List<DateTime>, DateTime>((ref, day) async {
   final service = ref.watch(visitServiceProvider);
-  final scheduledVisits = await service.getScheduledVisitsForDay(day);
-  final bookedSlots = scheduledVisits.map((visit) => visit.scheduledAt).toList();
+  final bookedSlots = await service.getTakenSlotsForDay(day);
 
   return availableSlotsForDay(day, bookedSlots);
 });
@@ -32,11 +31,10 @@ FutureProvider.family<List<DateTime>, DateTime>((ref, day) async {
 final rescheduleSlotsProvider = FutureProvider.family<
     List<DateTime>, ({DateTime day, String excludeVisitId})>((ref, params) async {
   final service = ref.watch(visitServiceProvider);
-  final scheduledVisits = await service.getScheduledVisitsForDay(params.day);
-  final bookedSlots = scheduledVisits
-      .where((visit) => visit.id != params.excludeVisitId)
-      .map((visit) => visit.scheduledAt)
-      .toList();
+  final bookedSlots = await service.getTakenSlotsForDay(
+    params.day,
+    excludeVisitId: params.excludeVisitId,
+  );
 
   return availableSlotsForDay(params.day, bookedSlots);
 });

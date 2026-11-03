@@ -9,11 +9,16 @@ class AuthService {
     await _client.auth.signInWithPassword(email: email, password: password);
   }
 
-  Future<void> signUp(String email, String password, String name) async {
+  Future<void> signUp(
+      String email,
+      String password,
+      String firstName,
+      String lastName,
+      ) async {
     await _client.auth.signUp(
       email: email,
       password: password,
-      data: {'name': name},
+      data: {'first_name': firstName, 'last_name': lastName},
     );
   }
 

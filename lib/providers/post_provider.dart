@@ -48,14 +48,31 @@ class PostController {
     final fileName = '${DateTime.now().millisecondsSinceEpoch}.jpg';
     final photoUrl = await service.uploadPhoto(photo, fileName);
 
-    await service.addPost({
-      'person_id': person.id,
-      'photo_url': photoUrl,
-      'content': content,
-      'published_at': DateTime.now().toIso8601String(),
-      'status': 'pending',
-    });
+    try {
+      await service.addPost({
+        'person_id': person.id,
+        'photo_url': photoUrl,
+        'content': content,
+        'published_at': DateTime.now().toIso8601String(),
+        'status': 'pending',
+      });
+    } catch (_) {
+      try {
+        await service.deletePhoto(photoUrl);
+      } catch (_) {}
+      rethrow;
+    }
 
+    ref.invalidate(myPostsProvider);
+  }
+
+  Future<void> delete(String postId) async {
+    final service = ref.read(postServiceProvider);
+    await service.deletePost(postId);
+
+    ref.invalidate(postListProvider);
+    ref.invalidate(pendingPostsProvider);
+    ref.invalidate(approvedPostsProvider);
     ref.invalidate(myPostsProvider);
   }
 }
@@ -80,7 +97,7 @@ class StaffPostController {
 
   Future<void> reject(String postId) async {
     final service = ref.read(postServiceProvider);
-    await service.updateStatus(postId, 'rejected');
+    await service.rejectPost(postId);
 
     ref.invalidate(postListProvider);
     ref.invalidate(pendingPostsProvider);

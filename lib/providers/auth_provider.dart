@@ -23,7 +23,12 @@ final currentPersonProvider = FutureProvider<Person?>((ref) async {
   return service.getPersonById(userId);
 });
 
+final isAdminProvider = Provider<bool>((ref) {
+  final person = ref.watch(currentPersonProvider).value;
+  return person?.role == 'admin';
+});
+
 final isManagerProvider = Provider<bool>((ref) {
   final person = ref.watch(currentPersonProvider).value;
-  return person?.role == 'manager';
+  return person?.role == 'manager' || person?.role == 'admin';
 });

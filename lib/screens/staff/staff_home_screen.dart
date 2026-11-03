@@ -4,6 +4,7 @@ import 'package:inzynierka/providers/auth_provider.dart';
 import 'package:inzynierka/providers/inquiry_provider.dart';
 import 'package:inzynierka/providers/post_provider.dart';
 import 'package:inzynierka/providers/visit_provider.dart';
+import 'package:inzynierka/screens/profile_screen.dart';
 import 'package:inzynierka/screens/staff/staff_adoptions_screen.dart';
 import 'package:inzynierka/screens/staff/staff_animal_list_screen.dart';
 import 'package:inzynierka/screens/staff/staff_board_screen.dart';
@@ -107,6 +108,11 @@ class _StaffHomeScreenState extends ConsumerState<StaffHomeScreen> {
                   alignment: Alignment.bottomLeft,
                   child: Text('Menu', style: TextStyle(fontSize: 20)),
                 ),
+              ),
+              ListTile(
+                leading: const Icon(Icons.account_circle_outlined),
+                title: const Text('Mój profil'),
+                onTap: () => _navigateTo(const ProfileScreen()),
               ),
               ListTile(
                 leading: const Icon(Icons.inventory_2_outlined),

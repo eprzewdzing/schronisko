@@ -10,6 +10,7 @@ import 'package:inzynierka/screens/adopter/adopter_my_posts_screen.dart';
 import 'package:inzynierka/screens/adopter/adopter_post_form_screen.dart';
 import 'package:inzynierka/screens/adopter/adopter_requests_screen.dart';
 import 'package:inzynierka/screens/adopter/adopter_social_screen.dart';
+import 'package:inzynierka/screens/profile_screen.dart';
 import 'package:inzynierka/widgets/notification_bell_button.dart';
 
 class AdopterHomeScreen extends ConsumerWidget {
@@ -73,6 +74,17 @@ class AdopterHomeScreen extends ConsumerWidget {
                   alignment: Alignment.bottomLeft,
                   child: Text('Menu', style: TextStyle(fontSize: 20)),
                 ),
+              ),
+              ListTile(
+                leading: const Icon(Icons.account_circle_outlined),
+                title: const Text('Mój profil'),
+                onTap: () {
+                  Navigator.pop(context);
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (context) => const ProfileScreen()),
+                  );
+                },
               ),
               ListTile(
                 leading: const Icon(Icons.list_alt),

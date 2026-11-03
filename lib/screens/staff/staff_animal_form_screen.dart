@@ -202,15 +202,13 @@ class _StaffAnimalFormScreenState extends ConsumerState<StaffAnimalFormScreen> {
 
     try {
       String photoUrl = widget.animal?.photoUrl ?? '';
+      String? newPhotoUrl;
+      final oldPhotoUrl = widget.animal?.photoUrl;
 
       if (_pickedImage != null) {
         final fileName = '${DateTime.now().millisecondsSinceEpoch}.jpg';
-        photoUrl = await service.uploadPhoto(_pickedImage!, fileName);
-
-        final oldPhotoUrl = widget.animal?.photoUrl;
-        if (oldPhotoUrl != null && oldPhotoUrl.isNotEmpty) {
-          await service.deletePhoto(oldPhotoUrl);
-        }
+        newPhotoUrl = await service.uploadPhoto(_pickedImage!, fileName);
+        photoUrl = newPhotoUrl;
       }
 
       final enteredAge = int.parse(_ageController.text);
@@ -237,10 +235,25 @@ class _StaffAnimalFormScreenState extends ConsumerState<StaffAnimalFormScreen> {
         'kennel_id': _kennelId,
       };
 
-      if (_isEditing) {
-        await service.updateAnimal(widget.animal!.id, data);
-      } else {
-        await service.addAnimal(data);
+      try {
+        if (_isEditing) {
+          await service.updateAnimal(widget.animal!.id, data);
+        } else {
+          await service.addAnimal(data);
+        }
+      } catch (_) {
+        if (newPhotoUrl != null) {
+          try {
+            await service.deletePhoto(newPhotoUrl);
+          } catch (_) {}
+        }
+        rethrow;
+      }
+
+      if (newPhotoUrl != null &&
+          oldPhotoUrl != null &&
+          oldPhotoUrl.isNotEmpty) {
+        await service.deletePhoto(oldPhotoUrl);
       }
 
       ref.invalidate(animalListProvider);

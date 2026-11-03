@@ -43,7 +43,8 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       await ref.read(authServiceProvider).signUp(
         _emailController.text.trim(),
         _passwordController.text,
-        '${_firstNameController.text.trim()} ${_lastNameController.text.trim()}',
+        _firstNameController.text.trim(),
+        _lastNameController.text.trim(),
       );
       if (mounted) {
         Navigator.of(context).pop();

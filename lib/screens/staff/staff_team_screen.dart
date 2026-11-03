@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:inzynierka/constants/person_options.dart';
 import 'package:inzynierka/models/person.dart';
+import 'package:inzynierka/providers/auth_provider.dart';
 import 'package:inzynierka/providers/person_provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -103,13 +104,14 @@ class StaffTeamScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final personsAsync = ref.watch(personListProvider);
+    final isAdmin = ref.watch(isAdminProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Zespół')),
       body: personsAsync.when(
         data: (persons) {
           final employees = persons
-              .where((p) => p.role == 'staff' || p.role == 'manager')
+              .where((p) => staffRoles.contains(p.role))
               .toList()
             ..sort((a, b) => a.name.compareTo(b.name));
 
@@ -122,6 +124,7 @@ class StaffTeamScreen extends ConsumerWidget {
             itemCount: employees.length,
             itemBuilder: (context, index) {
               final person = employees[index];
+              final canManage = isAdmin && person.role != 'admin';
               return Card(
                 margin: const EdgeInsets.only(bottom: 8),
                 child: ListTile(
@@ -131,8 +134,12 @@ class StaffTeamScreen extends ConsumerWidget {
                     ),
                   ),
                   title: Text(person.name),
-                  subtitle: Text(person.email),
-                  trailing: PopupMenuButton<String>(
+                  subtitle: Text(
+                    '${roleLabels[person.role] ?? person.role} · ${person.email}',
+                  ),
+                  trailing: !canManage
+                      ? null
+                      : PopupMenuButton<String>(
                     onSelected: (value) {
                       if (value == 'role') {
                         _changeRole(context, ref, person);
@@ -153,7 +160,9 @@ class StaffTeamScreen extends ConsumerWidget {
                       ),
                     ],
                   ),
-                  onTap: () => _changeRole(context, ref, person),
+                  onTap: canManage
+                      ? () => _changeRole(context, ref, person)
+                      : null,
                 ),
               );
             },

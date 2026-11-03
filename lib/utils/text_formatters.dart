@@ -6,13 +6,14 @@ class TitleCaseTextFormatter extends TextInputFormatter {
       TextEditingValue oldValue,
       TextEditingValue newValue,
       ) {
-    final capitalized = newValue.text
-        .split(' ')
-        .map((word) => word.isEmpty
-        ? word
-        : word[0].toUpperCase() + word.substring(1).toLowerCase())
-        .join(' ');
+    final buffer = StringBuffer();
+    var capitalizeNext = true;
 
-    return newValue.copyWith(text: capitalized);
+    for (final char in newValue.text.split('')) {
+      buffer.write(capitalizeNext ? char.toUpperCase() : char.toLowerCase());
+      capitalizeNext = char == ' ' || char == '-';
+    }
+
+    return newValue.copyWith(text: buffer.toString());
   }
 }

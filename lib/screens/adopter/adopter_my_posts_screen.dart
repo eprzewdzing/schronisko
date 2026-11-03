@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:inzynierka/constants/post_options.dart';
 import 'package:inzynierka/providers/post_provider.dart';
+import 'package:inzynierka/utils/post_actions.dart';
 import 'package:inzynierka/utils/simple_date_format.dart';
 import 'package:inzynierka/utils/status_color.dart';
 
@@ -68,6 +69,11 @@ class AdopterMyPostsScreen extends ConsumerWidget {
                               ),
                             ],
                           ),
+                        ),
+                        IconButton(
+                          icon: const Icon(Icons.delete_outline),
+                          tooltip: 'Usuń post',
+                          onPressed: () => deleteOwnPost(context, ref, post.id),
                         ),
                       ],
                     ),
