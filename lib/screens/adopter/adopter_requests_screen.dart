@@ -39,6 +39,10 @@ class _AdopterRequestsScreenState extends ConsumerState<AdopterRequestsScreen>
       children: [
         TabBar(
           controller: _tabController,
+          labelColor: Theme.of(context).colorScheme.primary,
+          unselectedLabelColor: Theme.of(context).colorScheme.onSurfaceVariant,
+          indicatorColor: Theme.of(context).colorScheme.primary,
+          dividerColor: Theme.of(context).colorScheme.outlineVariant,
           tabs: const [
             Tab(text: 'Zapytania'),
             Tab(text: 'Wizyty'),

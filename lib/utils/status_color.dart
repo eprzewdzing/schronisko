@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:inzynierka/theme/app_theme.dart';
 
 Color statusColor(String status) {
   switch (status) {
@@ -6,14 +7,14 @@ Color statusColor(String status) {
     case 'scheduled':
     case 'completed':
     case 'approved':
-      return Colors.green;
+      return AppColors.green;
     case 'pending':
     case 'new':
-      return Colors.orange;
+      return AppColors.orangeText;
     case 'cancelled':
     case 'rejected':
-      return Colors.red;
+      return AppColors.error;
     default:
-      return Colors.grey;
+      return AppColors.textSecondary;
   }
 }

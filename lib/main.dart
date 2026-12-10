@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:inzynierka/screens/auth_gate.dart';
+import 'package:inzynierka/theme/app_theme.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -23,6 +24,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Schronisko',
+      theme: buildAppTheme(),
       home: const AuthGate(),
     );
   }
